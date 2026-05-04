@@ -1,0 +1,57 @@
+from transformers import pipeline
+# Initialize the text-generation pipeline with a suitable model like 'gpt2'
+generator = pipeline('text-generation', model='gpt2')
+long_text = """\nArtificial intelligence (AI) is a rapidly expanding field of computer science dedicated to solving cognitive problems commonly associated with human intelligence, such as learning, problem-solving, and pattern recognition. The term 'AI' was coined in 1956 at a conference at Dartmouth College. Modern AI techniques include machine learning, deep learning, and natural language processing. Machine learning involves training algorithms on large datasets to make predictions or decisions without being explicitly programmed. Deep learning, a subset of machine learning, uses neural networks with many layers to analyze various factors in data. Natural language processing (NLP) enables computers to understand, interpret, and generate human language. AI has applications across numerous industries, including healthcare (e.g., disease diagnosis), finance (e.g., fraud detection), automotive (e.g., self-driving cars), and entertainment (e.g., personalized recommendations). The ethical implications of AI, such as bias in algorithms and job displacement, are active areas of research and debate.\n"""
+
+# Prompt the text-generation model for a summary
+# You need to carefully craft the prompt to guide the model.
+summary_prompt = f"{long_text}\n\nIn summary, this text discusses:" # or "Summarize the above text:"
+
+# Generate the summary. You might need to adjust max_new_tokens for desired length.
+# The 'num_return_sequences' can be used to get multiple summary options.
+summary_output = generator(
+    summary_prompt,
+    max_new_tokens=50, # Adjust for desired summary length
+    num_return_sequences=1,
+    truncation=True # Truncate if input is too long for the model
+)
+
+print("Generated Summary:")
+print(summary_output[0]['generated_text'].replace(long_text, '').strip())
+from langchain_huggingface import HuggingFaceEndpoint
+from getpass import getpass
+HUGGINGFACEHUB_API_TOKEN = getpass()
+import os
+os.environ["HUGGINGFACEHUB_API_TOKEN"] = HUGGINGFACEHUB_API_TOKEN
+
+
+import os
+
+# The HUGGINGFACEHUB_API_TOKEN should be set in a previous cell or environment.
+# We retrieve it from os.environ.
+HUGGINGFACEHUB_API_TOKEN = os.environ.get("HUGGINGFACEHUB_API_TOKEN")
+
+if not HUGGINGFACEHUB_API_TOKEN:
+    print("Warning: HUGGINGFACEHUB_API_TOKEN not found in environment variables. Please ensure it's set for API access.")
+
+text = f"""Artificial Intelligence (AI) has emerged as a cornerstone of innovation in education, fundamentally reshaping how knowledge is delivered, personalized, and assessed. As institutions increasingly integrate AI into their pedagogical frameworks, the impact extends beyond automation to the creation of intelligent learning environments that foster engagement, accessibility, and efficiency.
+
+One of the most profound contributions of AI to education is adaptive learning, a paradigm that leverages data-driven insights to customize educational content for individual students. Unlike traditional one-size-fits-all approaches, AI-powered platforms analyze student performance, learning patterns, and cognitive preferences to adjust the difficulty level, pace, and mode of instruction in real-time. This ensures that students who struggle with certain concepts receive targeted reinforcement, while advanced learners can progress without unnecessary repetition.
+
+
+"""
+
+# Prompt the text-generation model for a summary
+summary_prompt = f"{text}\n\nIn summary, this text discusses:"
+
+# Use the already initialized generator from cell 10b0f965
+summary_output = generator(
+    summary_prompt,
+    max_new_tokens=50, # Adjust for desired summary length
+    num_return_sequences=1,
+    truncation=True # Truncate if input is too long for the model
+)
+
+print("Generated Summary:")
+# The output includes the original prompt, so we remove it for a cleaner summary display.
+print(summary_output[0]['generated_text'].replace(summary_prompt, '').strip())

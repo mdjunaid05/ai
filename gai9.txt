@@ -1,0 +1,65 @@
+!pip install -U langchain langchain-community langchain-core
+!pip install -qU langchain-google-genai langchain
+from langchain_core.prompts import ChatPromptTemplate
+#from langchain.chains.llm import LLMChain 
+
+# For creating chains that link LLMs and prompts
+from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import BaseModel # For defining data schemas
+
+# Define Pydantic schema for the desired output
+class InstitutionDetails(BaseModel):
+    """
+    Pydantic model to structure the output data for institution details.
+    """
+    founder: str # Founder of the institution (string)
+    founded: str # Year/date when the institution was founded (string)
+    branches: int # Number of current branches (integer)
+    employees: int # Number of employees working in the institution (integer)
+    summary: str # A 4-line brief summary of the institution (string)
+
+import os
+from getpass import getpass
+
+# Setup Langchain with the prompt and model
+print("Enter your Google API Key:")
+os.environ["GOOGLE_API_KEY"] = getpass()
+
+# Create a PromptTemplate object, specifying input variables and the template
+prompt = ChatPromptTemplate.from_messages([
+    ("human", "Please provide details about {institution_name}.")
+])
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
+    temperature=0.5
+)
+# Create an LLMChain object, linking the Cohere language model ('model') and the prompt
+#chain = LLMChain(llm=model, prompt=prompt)
+llm_chain = prompt | llm
+
+# Function to fetch institution details using GPT-3
+def fetch_institution_details(institution_name: str):
+    """
+    Fetches institution details using the Langchain chain and GPT-3 model.
+
+    Args:
+     institution_name (str): The name of the institution to fetch details for.
+
+    Returns:
+        str: The result from the LLMChain run, containing institution details.
+    """
+    # Run the LLMChain with the institution name as input and get the result
+    result = llm_chain.invoke({"institution_name": institution_name}) # Fixed: Pass a dictionary as input
+    return result
+
+# Take institution name input from the user
+institution_name = input("Enter the institution name: ")
+
+# Call the function to fetch institution details, passing the user input
+institution_details = fetch_institution_details(institution_name)
+
+# Print the fetched institution details
+print(institution_details)
+
+

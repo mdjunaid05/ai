@@ -1,0 +1,43 @@
+from transformers import pipeline 
+# Load the sentiment analysis pipeline 
+sentiment_analyzer = pipeline("sentiment-analysis")
+# Example sentences for analysis 
+sentences = [ 
+"The product quality is amazing! I'm very satisfied.", 
+"I had a terrible experience with customer service.", 
+"The delivery was quick, but the packaging was damaged.", 
+"Absolutely love this! Best purchase I've made.", 
+"Not worth the money, very disappointed." 
+] 
+# Analyze sentiment for each sentence 
+results = sentiment_analyzer(sentences) 
+# Print the results 
+for sentence, result in zip(sentences, results): 
+print(f"Sentence: {sentence}\nSentiment: {result['label']}, Confidence: {result['score']:.2f}\n")
+### Approach 2: Using API calls 
+from langchain_huggingface import HuggingFaceEndpoint 
+# get a token: https://huggingface.co/docs/api-inference/quicktour#get-your-api-token 
+from getpass import getpass 
+HUGGINGFACEHUB_API_TOKEN = getpass() 
+········ 
+import os 
+os.environ["HUGGINGFACEHUB_API_TOKEN"] = HUGGINGFACEHUB_API_TOKEN 
+from langchain.chains import LLMChain 
+from langchain_core.prompts import PromptTemplate 
+text = ["The product quality is amazing! I'm very satisfied.", 
+"I had a terrible experience with customer service.", 
+"The delivery was quick, but the packaging was damaged.", 
+"Absolutely love this! Best purchase I've made.", 
+"Not worth the money, very disappointed."] 
+template = """Perform the sentiment analysis for the following:{text}. 
+Answer: Following is the sentiment for the given text:""" 
+prompt = PromptTemplate.from_template(template) 
+repo_id = "meta-llama/Llama-3.2-3B-Instruct" #"mistralai/Mistral-7B-Instruct-v0.2" 
+llm = HuggingFaceEndpoint ( 
+repo_id=repo_id, 
+max_length=256, 
+temperature=0.5, 
+huggingfacehub_api_token=HUGGINGFACEHUB_API_TOKEN, 
+) 
+llm_chain = prompt | llm 
+print(llm_chain.invoke({"text": text}))

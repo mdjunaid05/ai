@@ -1,0 +1,35 @@
+!pip install sentence_transformers 
+!pip install langchain-huggingface 
+!pip install --upgrade huggingface-hub transformers sentence-transformers langchain-huggingface 
+!pip install tf-keras --user 
+import huggingface_hub 
+import transformers 
+from sentence_transformers import SentenceTransformer 
+print(f"Hub version: {huggingface_hub.__version__}") 
+print(f"Transformers version: {transformers.__version__}") 
+model = SentenceTransformer('all-MiniLM-L6-v2') 
+print("Model loaded successfully!") 
+from sentence_transformers import SentenceTransformer, util 
+model = SentenceTransformer('all-MiniLM-L6-v2') 
+corpus = [ 
+   —----””-----””----””-----””--- 
+] 
+corpus_embeddings = model.encode(corpus, convert_to_tensor=True) 
+corpus_embeddings 
+def generate_paragraph(seed_word, corpus, corpus_embeddings, model, top_n=5): 
+    seed_sentence = f"Tell me more about {seed_word} in finance." 
+    seed_embedding = model.encode(seed_sentence, convert_to_tensor=True) 
+    similarities = util.pytorch_cos_sim(seed_embedding, corpus_embeddings)[0] 
+    top_results = similarities.topk(top_n) 
+    print('top_results:',top_results) 
+    story = f"The topic of '{seed_word}' is crucial in the finance industry. " 
+    for idx in top_results.indices: 
+        similar_sentence = corpus[idx] 
+        story += f"{similar_sentence} " 
+    story += f"These concepts highlight the importance of {seed_word} in understanding 
+financial markets and investment strategies." 
+    return story 
+# Example usage 
+seed_word = "bonds" 
+story = generate_paragraph(seed_word, corpus, corpus_embeddings, model, top_n=5) 
+print(story)

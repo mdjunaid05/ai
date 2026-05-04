@@ -1,0 +1,40 @@
+pip install genism 
+from gensim.scripts.glove2word2vec import glove2word2vec 
+from gensim.models import KeyedVectors 
+glove_input_file = "glove.6B/glove.6B.100d.txt" # Path to GloVe file 
+word2vec_output_file = "glove.6B/glove.6B.100d.word2vec.txt" 
+glove2word2vec(glove_input_file, word2vec_output_file) 
+model = KeyedVectors.load_word2vec_format(word2vec_output_file, binary=False) 
+print(model.most_similar("king")) 
+Explore Word Relationships. # Example 1: Find Similar Words 
+similar_to_mysore = model.similar_by_vector(model['mysore'], topn=5) 
+print(f"Words similar to 'mysore': {similar_to_mysore}") 
+# Example 2: Gender Analogy (actor - man + woman = queen) 
+result_vector_1 = model['actor'] - model['man'] + model['woman'] 
+result_1 = model.similar_by_vector(result_vector_1, topn=1) 
+print(f"'actor - man + woman' = {result_1}") 
+Perform Arithmetic Operations 
+# Example 1: Scaling Vectors 
+scaled_vector = model['hotel'] * 2  
+result_2 = model.similar_by_vector(scaled_vector, topn=3) 
+result_2 
+# Example 2: Normalizing Vectors 
+import numpy as np 
+normalized_vector = model['fish'] / np.linalg.norm(model['fish']) 
+result_2 = model.similar_by_vector(normalized_vector, topn=3) 
+# Average Vector  
+average_vector = model['king'] +model[‘women']+model[‘men’])/3 
+result_2 = model.similar_by_vector(average_vector, topn=3) 
+result_2 
+# Model Comparision 
+glove_input_file = "glove.6B/glove.6B.50d.txt"  
+word2vec_output_file = "glove.6B/glove.6B.50d.word2vec.txt"  
+glove2word2vec(glove_input_file, word2vec_output_file) 
+model_50d = KeyedVectors.load_word2vec_format(word2vec_output_file, binary=False) 
+# Calculate similarity between two words 
+word1 = "hospital" ,word2 = "doctor" 
+similarity_50d = model_50d.similarity(word1, word2) 
+similarity_100d = model_100d.similarity(word1, word2) 
+# Calculate distance between two words 
+distance_50d = model_50d.distance(word1, word2) 
+distance_100d = model_100d.distance(word1, word2)

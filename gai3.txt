@@ -1,0 +1,38 @@
+!pip install gensim 
+from gensim.models import Word2Vec 
+from gensim.utils import simple_preprocess 
+from sklearn.decomposition import PCA 
+import matplotlib.pyplot as plt 
+legal_corpus = [ 
+—----””-----””----””-----””--- 
+] 
+tokenized_corpus = [simple_preprocess(sentence) for sentence in legal_corpus] 
+legal_word2vec = Word2Vec( 
+sentences=tokenized_corpus, 
+vector_size=50, 
+window=3,  
+min_count=1, 
+sg=1,  
+epochs=100  
+) 
+legal_word2vec.save("legal_word2vec.model") 
+word = "lawyer" 
+if word in legal_word2vec.wv: 
+print(f"Vector embedding for '{word}':\n{legal_word2vec.wv[word]}\n") 
+else: 
+print(f"Word '{word}' not found in the Word2Vec model.") 
+words_to_visualize = ["court", "plaintiff", "defendant", "agreement", "lawyer"] 
+word_vectors = [legal_word2vec.wv[word] for word in words_to_visualize] 
+pca = PCA(n_components=2) 
+reduced_vectors = pca.fit_transform(word_vectors) 
+reduced_vectors 
+plt.figure(figsize=(10, 8)) 
+for i, word in enumerate(words_to_visualize): 
+plt.scatter(reduced_vectors[i, 0], reduced_vectors[i, 1]) 
+plt.text(reduced_vectors[i, 0] + 0.002, reduced_vectors[i, 1], word, fontsize=12) 
+plt.title("PCA Visualization of Legal Word Embeddings") 
+plt.xlabel("PCA Dimension 1") 
+plt.ylabel("PCA Dimension 2") 
+plt.show() 
+similar_words = legal_word2vec.wv.most_similar("lawyer", topn=5) 
+print(f"Words similar to 'lawyer': {similar_words}") 
