@@ -1,4 +1,4 @@
-pip install genism 
+!pip install genism 
 from gensim.scripts.glove2word2vec import glove2word2vec 
 from gensim.models import KeyedVectors 
 glove_input_file = "glove.6B/glove.6B.100d.txt" # Path to GloVe file 
